@@ -1,356 +1,389 @@
-# 🔐 Blockchain-Based Privacy-Preserving Creditworthiness Verification Using Zero-Knowledge Proofs
+# 🔐 Blockchain-Based Privacy-Preserving Creditworthiness Verification using Zero-Knowledge Proofs
 
-[![Solidity](https://img.shields.io/badge/Solidity-0.8.24-blue.svg)](https://soliditylang.org/)
-[![Hardhat](https://img.shields.io/badge/Hardhat-Development-yellow.svg)](https://hardhat.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
+A complete end-to-end system for verifying creditworthiness without revealing sensitive financial information, built using Zero-Knowledge Proofs (ZKPs), Ethereum smart contracts, and modern web technologies.
 
-A decentralized, privacy-preserving creditworthiness verification system that allows borrowers to prove they meet credit criteria **without revealing their actual financial data** using Zero-Knowledge Proofs (ZKPs) and blockchain technology.
+---
 
-## 🌟 Features
+## 🌟 Key Features
 
-- **🔒 Privacy-First**: Financial data never leaves the user's browser
-- **🧮 Zero-Knowledge Proofs**: Cryptographically prove eligibility without revealing sensitive information
-- **🎫 Soulbound Tokens (SBT)**: Non-transferable credentials bound to the borrower's wallet
-- **⛓️ On-Chain Verification**: Transparent and auditable blockchain-based system
-- **🌐 Web Dashboard**: User-friendly interface for credential management
-- **🛡️ Secure Smart Contracts**: Built with OpenZeppelin libraries and best practices
+### 🔒 Privacy-First Design
+- **Zero-Knowledge Proofs**: Borrowers prove creditworthiness without revealing actual income, credit score, or debt-to-income ratio
+- **Local Computation**: All sensitive data processing happens in the browser
+- **No Data Storage**: Private financial information never leaves the user's device
 
-## 📋 Table of Contents
+### ⛓️ Blockchain Integration
+- **Smart Contracts**: Solidity contracts for credential verification and management
+- **Soulbound Tokens (SBTs)**: Non-transferable credentials bound to borrower wallets
+- **Groth16 ZK-SNARKs**: Cryptographic proof system for efficient on-chain verification
 
-- [Overview](#overview)
-- [Architecture](#architecture)
-- [Tech Stack](#tech-stack)
-- [Getting Started](#getting-started)
-- [Project Structure](#project-structure)
-- [Smart Contracts](#smart-contracts)
-- [How It Works](#how-it-works)
-- [Usage](#usage)
-- [Development](#development)
-- [Testing](#testing)
-- [Deployment](#deployment)
-- [Contributing](#contributing)
-- [License](#license)
+### 🎨 Role-Based Dashboards
+1. **Borrower Dashboard** (Blue Theme)
+   - Request credentials with private financial data
+   - View ZK proof details with cryptographic components
+   - Track activity history with real-time updates
+   - Monitor verification counts
 
-## 🎯 Overview
+2. **Bank Dashboard** (Green Theme)
+   - Create financial attestations
+   - Issue credentials to borrowers
+   - View attestation history
 
-Traditional credit verification systems require borrowers to disclose sensitive financial information (income, credit scores, debt ratios) to multiple parties, creating privacy risks and potential for data breaches.
+3. **Lender Dashboard** (Purple Theme)
+   - Verify borrower credentials
+   - View verification results without accessing private data
+   - Check credential status and expiry
 
-**Our Solution**: Using Zero-Knowledge Proofs, borrowers can prove they meet creditworthiness thresholds without revealing their actual financial data. The blockchain provides transparency and auditability, while ZKPs ensure privacy.
+4. **Admin Dashboard** (Red Theme)
+   - Manage system issuers
+   - View analytics and statistics
+   - Monitor system health
 
-### Use Cases
+### ✨ User Experience
+- Professional UI with TailwindCSS
+- Real-time activity feeds
+- Interactive proof visualization
+- Demo mode for testing without blockchain
+- Responsive design for desktop and mobile
 
-- **Peer-to-Peer Lending**: Borrowers prove creditworthiness to lenders privately
-- **DeFi Protocols**: Undercollateralized lending based on verified credentials
-- **Credit Scoring**: Portable, privacy-preserving credit history
-- **Financial Inclusion**: Access to credit without exposing sensitive data
+---
 
 ## 🏗️ Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                      USER BROWSER                            │
-│  ┌────────────────┐         ┌──────────────────┐           │
-│  │   Dashboard    │◄────────┤   MetaMask       │           │
-│  │   (Frontend)   │         │   Wallet         │           │
-│  └────────┬───────┘         └──────────────────┘           │
-│           │                                                  │
-│           │ (Private: Income, Credit Score, Debt Ratio)     │
-│           ▼                                                  │
-│  ┌────────────────────────────────────┐                    │
-│  │   ZK Proof Generator (snarkjs)     │                    │
-│  │   • Generates proof locally        │                    │
-│  │   • Data NEVER leaves browser      │                    │
-│  └────────────────┬───────────────────┘                    │
-└───────────────────┼──────────────────────────────────────────┘
-                    │ (Proof + Public Signals)
-                    ▼
-┌─────────────────────────────────────────────────────────────┐
-│               BLOCKCHAIN (Ethereum/Hardhat)                  │
-│  ┌──────────────────────────────────────────────────────┐  │
-│  │  Groth16Verifier → CreditworthinessRegistry → SBT   │  │
-│  │  Verify ZK Proof   Issue Credential    Mint Token   │  │
-│  └──────────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────────┘
+│                    Frontend (React + TypeScript)             │
+│  ┌────────────┐  ┌────────────┐  ┌────────────┐            │
+│  │  Borrower  │  │    Bank    │  │   Lender   │            │
+│  │ Dashboard  │  │ Dashboard  │  │ Dashboard  │            │
+│  └────────────┘  └────────────┘  └────────────┘            │
+│         │                │                │                  │
+│         └────────────────┴────────────────┘                 │
+│                          │                                   │
+└──────────────────────────┼───────────────────────────────────┘
+                           │
+                ┌──────────┴──────────┐
+                │                     │
+        ┌───────▼────────┐    ┌──────▼─────────┐
+        │  Backend API   │    │   ZK Proof     │
+        │  (Express +    │    │   Generator    │
+        │   Prisma)      │    │  (snarkjs +    │
+        └───────┬────────┘    │   Circom)      │
+                │             └────────────────┘
+                │
+        ┌───────▼────────┐
+        │   SQLite DB    │
+        └────────────────┘
+                │
+        ┌───────▼─────────────────────────────┐
+        │      Ethereum Blockchain            │
+        │  ┌─────────────────────────────┐   │
+        │  │  CreditworthinessRegistry   │   │
+        │  │  (Smart Contract)           │   │
+        │  └─────────────────────────────┘   │
+        │  ┌─────────────────────────────┐   │
+        │  │  CredentialSBT              │   │
+        │  │  (Soulbound Token)          │   │
+        │  └─────────────────────────────┘   │
+        │  ┌─────────────────────────────┐   │
+        │  │  Groth16Verifier            │   │
+        │  │  (ZK Proof Verifier)        │   │
+        │  └─────────────────────────────┘   │
+        └─────────────────────────────────────┘
 ```
 
-## 🛠️ Tech Stack
+---
 
-### Blockchain Layer
-- **Solidity** 0.8.24 - Smart contract development
-- **Hardhat** - Ethereum development environment
-- **OpenZeppelin Contracts** - Secure, audited contract libraries
-- **Ethers.js** v5.7.2 - Blockchain interaction
-
-### Zero-Knowledge Layer
-- **Circom** 2.x - ZK circuit compiler
-- **snarkjs** - ZK proof generation & verification
-- **Groth16** - Efficient ZK proof system
-
-### Frontend
-- **HTML5/CSS3/JavaScript** - Web interface
-- **Ethers.js** - Wallet integration
-- **MetaMask** - Ethereum wallet
-
-## 🚀 Getting Started
+## 🚀 Quick Start
 
 ### Prerequisites
+- Node.js v18+ 
+- npm or yarn
+- MetaMask browser extension (for blockchain interaction)
 
-```bash
-Node.js >= 18.0.0
-npm >= 9.0.0
-MetaMask browser extension
-Circom compiler (for ZK proofs)
-```
-
-### Quick Start
+### Installation
 
 1. **Clone the repository**
 ```bash
 git clone https://github.com/Shruti2005dwivedi/Blockchain-based-privacy-preserving-credit-worthiness-verification-using-ZKs.git
-cd Blockchain-based-privacy-preserving-credit-worthiness-verification-using-ZKs
+cd blockchain-zkp-creditworthiness
 ```
 
 2. **Install dependencies**
 ```bash
+# Install blockchain dependencies
+cd blockchain
 npm install
-cd blockchain && npm install
-cd ../zk-setup && npm install
+
+# Install backend dependencies
+cd ../backend
+npm install
+
+# Install frontend dependencies
+cd ../frontend-react
+npm install
 ```
 
-3. **Start local blockchain**
+3. **Set up environment variables**
+```bash
+# Backend
+cd backend
+cp .env.example .env
+# Edit .env with your configuration
+
+# Frontend
+cd ../frontend-react
+# Configure blockchain contract addresses in src/services/blockchainService.ts
+```
+
+4. **Start the blockchain node**
 ```bash
 cd blockchain
 npm run node
 ```
 
-4. **Deploy contracts** (in new terminal)
+5. **Deploy smart contracts** (in a new terminal)
 ```bash
 cd blockchain
 npm run deploy:local
 ```
 
-5. **Start web dashboard** (in new terminal)
+6. **Start the backend server** (in a new terminal)
 ```bash
-cd frontend
-node server.js
+cd backend
+npm run dev
 ```
 
-6. **Open browser**
-```
-http://localhost:3000
+7. **Start the frontend** (in a new terminal)
+```bash
+cd frontend-react
+npm run dev
 ```
 
-### MetaMask Configuration
-
-**Add Hardhat Local Network:**
-- Network Name: `Hardhat Local`
-- RPC URL: `http://127.0.0.1:8545`
-- Chain ID: `31337`
-- Currency: `ETH`
-
-**Import Test Account** (10,000 ETH):
+8. **Open your browser**
 ```
-Private Key: 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
+http://localhost:5173
 ```
+
+---
 
 ## 📁 Project Structure
 
 ```
-.
-├── blockchain/                 # Smart Contracts & Deployment
+blockchain-zkp-creditworthiness/
+├── blockchain/                      # Smart contracts & deployment
 │   ├── contracts/
 │   │   ├── CreditworthinessRegistry.sol
 │   │   ├── CredentialSBT.sol
 │   │   └── Groth16Verifier.sol
 │   ├── scripts/
 │   │   └── deploy.ts
-│   ├── test/
-│   └── hardhat.config.ts
+│   └── deployments/                 # Deployment records
 │
-├── frontend/                   # Web Dashboard
-│   ├── index.html
-│   └── server.js
+├── backend/                         # Express API server
+│   ├── src/
+│   │   ├── controllers/
+│   │   │   └── authController.ts
+│   │   ├── middleware/
+│   │   │   └── auth.ts
+│   │   ├── routes/
+│   │   │   └── auth.ts
+│   │   ├── utils/
+│   │   │   └── jwt.ts
+│   │   └── server.ts
+│   └── prisma/
+│       ├── schema.prisma
+│       └── dev.db                   # SQLite database
 │
-├── zk-setup/                   # Zero-Knowledge Proofs
-│   ├── circuits/
-│   │   └── creditworthiness.circom
-│   ├── scripts/
-│   │   ├── setup.js
-│   │   └── generateProof.js
-│   └── keys/                   # Generated after setup
+├── frontend-react/                  # React frontend
+│   ├── src/
+│   │   ├── pages/
+│   │   │   ├── BorrowerDashboard.tsx
+│   │   │   ├── BankDashboard.tsx
+│   │   │   ├── LenderDashboard.tsx
+│   │   │   ├── AdminDashboard.tsx
+│   │   │   ├── LoginPage.tsx
+│   │   │   └── RegisterPage.tsx
+│   │   ├── contexts/
+│   │   │   └── AuthContext.tsx
+│   │   ├── services/
+│   │   │   └── blockchainService.ts
+│   │   └── App.tsx
+│   └── package.json
 │
-├── backend/                    # API Server (Future)
+├── .kiro/specs/                     # Project specifications
+│   └── blockchain-zkp-creditworthiness/
+│       ├── requirements.md
+│       ├── design.md
+│       └── tasks.md
 │
-├── docs/                       # Documentation
-│   ├── QUICK_START.md
-│   ├── PROJECT_OVERVIEW.md
-│   └── RUNNING_STATUS.md
-│
-└── README.md
+└── Documentation/
+    ├── PROOF_DISPLAY_FEATURE.md     # ZK proof visualization guide
+    ├── ETHERSCAN_ERROR_FIX.md       # Demo mode implementation
+    ├── SYSTEM_FLOW.md               # Complete workflow documentation
+    └── ENHANCEMENT_PLAN.md          # Future improvements
 ```
 
-## 📜 Smart Contracts
+---
 
-### CreditworthinessRegistry.sol
-Central registry managing credential lifecycle:
-- ✅ Credential issuance with ZK proof verification
-- ✅ State management (VERIFIED, EXPIRED, REVOKED)
-- ✅ Role-based access control
-- ✅ Event emission for transparency
+## 🔑 Key Technologies
 
-### CredentialSBT.sol
-Non-transferable credential tokens (Soulbound):
-- ✅ ERC721-based implementation
-- ✅ Transfer prevention (soulbound property)
-- ✅ Registry-only minting
-- ✅ Burn functionality
+### Frontend
+- **React 18** - UI framework
+- **TypeScript** - Type safety
+- **TailwindCSS** - Styling
+- **Vite** - Build tool
+- **ethers.js** - Blockchain interaction
+- **React Hot Toast** - Notifications
 
-### Groth16Verifier.sol
-Zero-knowledge proof verifier:
-- ✅ Groth16 proof verification
-- ✅ On-chain validation
-- ⚠️ Currently in mock mode (accepts all proofs for testing)
+### Backend
+- **Node.js** - Runtime
+- **Express** - Web framework
+- **TypeScript** - Type safety
+- **Prisma** - ORM
+- **SQLite** - Database
+- **JWT** - Authentication
+- **bcrypt** - Password hashing
 
-## 🔄 How It Works
+### Blockchain
+- **Solidity** - Smart contract language
+- **Hardhat** - Development environment
+- **OpenZeppelin** - Contract standards
+- **Groth16** - ZK proof system
+- **Circom** - Circuit design language (for future implementation)
 
-### Step 1: Data Input (Browser)
-User enters private financial data:
-- Annual Income: $75,000
-- Credit Score: 750
-- Debt-to-Income Ratio: 25%
+---
 
-### Step 2: ZK Proof Generation (Browser)
-snarkjs generates cryptographic proof that:
-- Income ≥ $50,000 ✓
-- Credit Score ≥ 700 ✓
-- Payment Ratio ≤ 30% ✓
+## 🎯 Use Cases
 
-**WITHOUT revealing actual values!**
+### For Borrowers
+1. Register on the platform
+2. Enter private financial information (income, credit score, DTI ratio)
+3. Generate zero-knowledge proof locally
+4. Submit credential request to blockchain
+5. Share credential verification with lenders without revealing data
 
-### Step 3: Blockchain Submission
-Transaction sent with:
-- ZK Proof (cryptographic data)
-- Public Signals (thresholds only)
-- Policy ID
-- Expiration period
+### For Banks
+1. Register as a bank institution
+2. Create financial attestations
+3. Issue credentials to verified borrowers
+4. Manage attestation history
 
-### Step 4: Smart Contract Verification
-1. Registry calls `Groth16Verifier.verifyProof()`
-2. If valid → Create credential record
-3. Call `CredentialSBT.mint()` for borrower
-4. Emit `CredentialIssued` event
+### For Lenders
+1. Register as a lender
+2. Enter borrower's wallet address
+3. Verify creditworthiness without accessing private data
+4. View credential status (active, expired, revoked)
 
-### Step 5: Credential Issued
-Borrower receives:
-- ✅ Credential Record (on-chain)
-- ✅ SBT Token (non-transferable)
-- ✅ Proof of creditworthiness
+### For Admins
+1. Manage system issuers
+2. Monitor credential statistics
+3. View system analytics
+4. Manage platform operations
 
-Lenders can verify **WITHOUT seeing actual values!**
+---
 
-## 💻 Usage
+## 🔒 Privacy & Security
 
-### Submit a Credential
+### What Stays Private
+- ✅ Actual income amount
+- ✅ Actual credit score
+- ✅ Actual debt-to-income ratio
+- ✅ All private financial details
 
-1. Connect MetaMask wallet
-2. Enter financial data in the dashboard
-3. Click "Submit Credential"
-4. Confirm transaction in MetaMask
-5. Wait for confirmation (~30 seconds)
+### What's Public
+- ✅ Minimum threshold requirements
+- ✅ Credential verification status (pass/fail)
+- ✅ Credential validity period
+- ✅ Transaction hashes
 
-### Verify a Credential (as Lender)
+### Security Features
+- Zero-knowledge proofs prevent data leakage
+- Soulbound tokens prevent credential transfer
+- JWT authentication for API access
+- Password hashing with bcrypt
+- Input validation and sanitization
+- Rate limiting on API endpoints
 
-```javascript
-// In Hardhat console or script
-const registry = await ethers.getContractAt("CreditworthinessRegistry", REGISTRY_ADDRESS);
+---
 
-// Check if credential is valid
-const isValid = await registry.isCredentialValid(credentialId);
+## 📊 ZK Proof Visualization
 
-// Get credential details (thresholds only, no private data)
-const credential = await registry.getCredential(credentialId);
-```
+The system includes a comprehensive proof visualization modal showing:
 
-### Revoke a Credential (as Issuer)
+### Cryptographic Components
+- **π_a (Point A)**: G1 elliptic curve point
+- **π_b (Point B)**: G2 elliptic curve point
+- **π_c (Point C)**: G1 elliptic curve point
 
-```javascript
-// Must have ISSUER_ROLE
-await registry.revokeCredential(credentialId, "Reason for revocation");
-```
+### Public Signals
+- Minimum Income threshold
+- Minimum Credit Score threshold
+- Maximum Debt-to-Income Ratio
+
+### Technical Details
+- Proof System: Groth16
+- Curve: BN254
+- Generation timestamp
+- Verification status
+
+**Users can copy the entire proof as JSON for external verification.**
+
+---
+
+## 🐛 Known Issues & Limitations
+
+### Current Limitations
+1. **Mock ZK Proofs**: Currently using simulated proofs (Circom integration pending)
+2. **Demo Mode**: Transaction links show "Demo Mode" for mock data
+3. **Local Blockchain**: Requires local Hardhat node for testing
+
+### Planned Improvements
+- [ ] Full Circom circuit integration
+- [ ] Real ZK proof generation with snarkjs
+- [ ] Testnet (Sepolia) deployment
+- [ ] MetaMask wallet connection
+- [ ] Real-time blockchain event listening
+- [ ] Advanced analytics dashboard
+- [ ] Mobile app development
+
+---
+
+## 📚 Documentation
+
+Detailed documentation available in the project:
+
+- **[PROOF_DISPLAY_FEATURE.md](./PROOF_DISPLAY_FEATURE.md)** - Complete guide to ZK proof visualization
+- **[ETHERSCAN_ERROR_FIX.md](./ETHERSCAN_ERROR_FIX.md)** - Demo mode implementation details
+- **[SYSTEM_FLOW.md](./SYSTEM_FLOW.md)** - End-to-end workflow documentation
+- **[Requirements](/.kiro/specs/blockchain-zkp-creditworthiness/requirements.md)** - Formal requirements specification
+- **[Design](/.kiro/specs/blockchain-zkp-creditworthiness/design.md)** - Technical design document
+- **[Tasks](/.kiro/specs/blockchain-zkp-creditworthiness/tasks.md)** - Implementation task list
+
+---
 
 ## 🧪 Testing
 
-### Run Contract Tests
+### Run Smart Contract Tests
 ```bash
 cd blockchain
-npx hardhat test
+npm test
 ```
 
-### Run Integration Test
+### Run Backend Tests (Coming Soon)
 ```bash
-cd blockchain
-npx hardhat run test-credential.js --network localhost
+cd backend
+npm test
 ```
 
-### Test ZK Proof Generation
-```bash
-cd zk-setup
-npm run generate-proof:valid
-npm run generate-proof:invalid
-```
+### Manual Testing
+1. Start all services (blockchain, backend, frontend)
+2. Register as BORROWER
+3. Submit credential request
+4. View ZK proof details
+5. Register as LENDER
+6. Verify borrower credentials
 
-## 🚢 Deployment
-
-### Deploy to Local Network
-```bash
-cd blockchain
-npm run node              # Terminal 1
-npm run deploy:local      # Terminal 2
-```
-
-### Deploy to Testnet (Sepolia)
-```bash
-# Set environment variables in .env
-SEPOLIA_RPC_URL=your_rpc_url
-PRIVATE_KEY=your_private_key
-
-# Deploy
-npm run deploy:sepolia
-```
-
-### Deploy to Mainnet
-```bash
-# ⚠️ WARNING: Real money involved!
-npm run deploy:mainnet
-```
-
-## 📊 Contract Addresses
-
-### Local Network (Hardhat)
-- **Registry**: `0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0`
-- **SBT**: `0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512`
-- **Verifier**: `0x5FbDB2315678afecb367f032d93F642f64180aa3`
-
-### Testnet (Sepolia)
-- Coming soon...
-
-### Mainnet
-- Not deployed yet
-
-## 🔐 Security
-
-### Current Status
-- ✅ Smart contracts follow best practices
-- ✅ OpenZeppelin libraries used
-- ✅ ReentrancyGuard implemented
-- ⚠️ ZK Verifier in mock mode (testing only)
-
-### Before Production
-- [ ] Complete ZK proof system setup
-- [ ] Security audit of all contracts
-- [ ] Gas optimization analysis
-- [ ] Comprehensive testing suite
-- [ ] Bug bounty program
+---
 
 ## 🤝 Contributing
 
@@ -362,80 +395,53 @@ Contributions are welcome! Please follow these steps:
 4. Push to the branch (`git push origin feature/AmazingFeature`)
 5. Open a Pull Request
 
-### Development Guidelines
-- Follow Solidity style guide
-- Write comprehensive tests
-- Document all functions
-- Run linter before committing
-
-## 📚 Documentation
-
-- [Quick Start Guide](docs/QUICK_START.md)
-- [Project Overview](docs/PROJECT_OVERVIEW.md)
-- [Running Status](docs/RUNNING_STATUS.md)
-- [API Documentation](docs/API.md) (Coming soon)
-
-## 🗺️ Roadmap
-
-### Phase 1: MVP ✅
-- [x] Smart contract development
-- [x] Web dashboard
-- [x] Basic ZK circuit
-- [x] Local deployment
-
-### Phase 2: ZK Integration ⚠️
-- [ ] Install Circom compiler
-- [ ] Compile ZK circuits
-- [ ] Generate proving keys
-- [ ] Real proof verification
-
-### Phase 3: Backend API
-- [ ] Express API server
-- [ ] PostgreSQL database
-- [ ] Event indexing
-- [ ] Caching layer
-
-### Phase 4: Production
-- [ ] Testnet deployment
-- [ ] Security audit
-- [ ] Mainnet deployment
-- [ ] Mobile app
-
-## ❓ FAQ
-
-**Q: Is my financial data stored on the blockchain?**  
-A: No! Only the cryptographic proof and thresholds are stored on-chain. Your actual income and credit score never leave your browser.
-
-**Q: Can I transfer my credential to someone else?**  
-A: No, credentials are Soulbound Tokens (SBT) and cannot be transferred. They're permanently bound to your wallet.
-
-**Q: How long is a credential valid?**  
-A: Credentials have configurable expiration periods (default: 90 days). After expiration, they become invalid.
-
-**Q: What if my credential is issued incorrectly?**  
-A: Authorized issuers can revoke credentials with a reason. Revocation is permanent and recorded on-chain.
+---
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- [OpenZeppelin](https://openzeppelin.com/) - Secure smart contract libraries
-- [Circom](https://docs.circom.io/) - ZK circuit compiler
-- [snarkjs](https://github.com/iden3/snarkjs) - ZK proof generation
-- [Hardhat](https://hardhat.org/) - Ethereum development environment
-
-## 📧 Contact
-
-**Shruti Dwivedi**
-- GitHub: [@Shruti2005dwivedi](https://github.com/Shruti2005dwivedi)
-- Project Link: [https://github.com/Shruti2005dwivedi/Blockchain-based-privacy-preserving-credit-worthiness-verification-using-ZKs](https://github.com/Shruti2005dwivedi/Blockchain-based-privacy-preserving-credit-worthiness-verification-using-ZKs)
-
-## ⭐ Star History
-
-If you find this project useful, please consider giving it a star!
+This project is part of academic research on privacy-preserving blockchain systems.
 
 ---
 
-**Built with ❤️ for privacy and financial inclusion**
+## 👥 Team
+
+**Developer**: Shruti Dwivedi
+**GitHub**: [@Shruti2005dwivedi](https://github.com/Shruti2005dwivedi)
+**Repository**: [Blockchain-based-privacy-preserving-credit-worthiness-verification-using-ZKs](https://github.com/Shruti2005dwivedi/Blockchain-based-privacy-preserving-credit-worthiness-verification-using-ZKs)
+
+---
+
+## 🙏 Acknowledgments
+
+- OpenZeppelin for smart contract standards
+- Hardhat team for development tools
+- Zero-Knowledge Proof community for Circom and snarkjs
+- React and TypeScript communities
+
+---
+
+## 📞 Support
+
+For issues, questions, or contributions:
+- **GitHub Issues**: [Create an issue](https://github.com/Shruti2005dwivedi/Blockchain-based-privacy-preserving-credit-worthiness-verification-using-ZKs/issues)
+- **Email**: Contact through GitHub profile
+
+---
+
+## 🎉 Project Status
+
+**Current Version**: 1.0.0
+**Status**: ✅ Active Development
+**Last Updated**: November 2026
+
+### Recent Updates
+- ✅ Added ZK proof visualization modal
+- ✅ Fixed Etherscan error handling
+- ✅ Implemented role-based dashboards
+- ✅ Added authentication system
+- ✅ Created comprehensive documentation
+- ✅ Deployed smart contracts locally
+
+---
+
+**Built with ❤️ using Zero-Knowledge Proofs and Blockchain Technology**
