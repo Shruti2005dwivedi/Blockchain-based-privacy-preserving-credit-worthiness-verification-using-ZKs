@@ -1,0 +1,221 @@
+// Prisma schema for ZKP Creditworthiness System with Authentication
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+// User roles as string
+// Possible values: BORROWER, BANK, LENDER, ADMIN
+
+// User authentication and profile
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String   // bcrypt hashed
+  role      String   // BORROWER | BANK | LENDER | ADMIN
+  walletAddress String? @unique // Ethereum address (optional, linked later)
+  
+  firstName String?
+  lastName  String?
+  isActive  Boolean  @default(true)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  lastLogin DateTime?
+
+  // Relations
+  borrowerProfile BorrowerProfile?
+  bankProfile     Bank?
+  attestations    Attestation[]    // Attestations created by this user (if bank)
+  credentials     Credential[]     // Credentials owned by this user (if borrower)
+  
+  @@index([email])
+  @@index([walletAddress])
+  @@index([role])
+}
+
+// Borrower-specific profile
+model BorrowerProfile {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // KYC status
+  kycVerified Boolean @default(false)
+  kycVerifiedAt DateTime?
+  
+  // Profile data
+  dateOfBirth DateTime?
+  phoneNumber String?
+  address     String?
+  city        String?
+  country     String?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@index([userId])
+}
+
+// Bank/Financial Institution
+model Bank {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  bankName       String
+  bankCode       String   @unique // e.g., SWIFT code
+  licenseNumber  String?
+  
+  // Verification status
+  isVerified     Boolean  @default(false)
+  verifiedAt     DateTime?
+  verifiedBy     String?  // Admin user ID
+  
+  // Contact
+  contactEmail   String?
+  contactPhone   String?
+  website        String?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  attestations Attestation[] // Financial data attestations issued by this bank
+  
+  @@index([userId])
+  @@index([bankCode])
+}
+
+// Attestation - Bank-verified financial data
+model Attestation {
+  id        String   @id @default(uuid())
+  
+  // Bank issuer
+  bankId    String
+  bank      Bank     @relation(fields: [bankId], references: [id])
+  
+  // Data subject (borrower)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  
+  // Attested financial data (encrypted or hashed)
+  incomeHash        String   // Hash of verified income
+  creditScoreHash   String   // Hash of verified credit score
+  paymentRatioHash  String   // Hash of verified payment ratio
+  
+  // Attestation metadata
+  attestationType   String   // e.g., "INCOME_VERIFICATION", "CREDIT_SCORE"
+  issuedAt          DateTime @default(now())
+  expiresAt         DateTime
+  isRevoked         Boolean  @default(false)
+  revokedAt         DateTime?
+  revocationReason  String?
+  
+  // Digital signature
+  signature         String   // Bank's signature on the attestation
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@index([bankId])
+  @@index([userId])
+  @@index([issuedAt])
+  @@index([expiresAt])
+}
+
+// Issuer (Authorized credential issuers on-chain)
+model Issuer {
+  id              String   @id @default(uuid())
+  address         String   @unique // Ethereum address
+  status          String   // ACTIVE, REVOKED
+  authorizedAt    DateTime @default(now())
+  authorizedBy    String?  // Admin address
+  revokedAt       DateTime?
+  
+  // Relations
+  policies        Policy[]
+  credentials     Credential[]
+  
+  @@index([address])
+  @@index([status])
+}
+
+// Policy (Creditworthiness requirements)
+model Policy {
+  id               String   @id @default(uuid())
+  issuerId         String
+  issuer           Issuer   @relation(fields: [issuerId], references: [id])
+  
+  name             String?
+  minIncome        Int      // Minimum income requirement
+  minCreditScore   Int      // Minimum credit score (300-850)
+  minPaymentRatio  Int      // Minimum payment ratio (0-100)
+  expirationDays   Int      // How long credentials are valid
+  
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  
+  // Relations
+  credentials      Credential[]
+  
+  @@index([issuerId])
+  @@index([isActive])
+}
+
+// Credential (On-chain credential metadata)
+model Credential {
+  id                String   @id @default(uuid())
+  credentialId      Int      // On-chain credential ID
+  
+  // Owner
+  userId            String?
+  user              User?    @relation(fields: [userId], references: [id])
+  borrowerAddress   String   // Ethereum address
+  
+  // Issuer and policy
+  issuerId          String
+  issuer            Issuer   @relation(fields: [issuerId], references: [id])
+  policyId          String
+  policy            Policy   @relation(fields: [policyId], references: [id])
+  
+  // State
+  state             String   // PENDING, VERIFIED, ACTIVE, EXPIRED, REVOKED
+  txHash            String?  // Transaction hash
+  proofHash         String?  // Hash of the ZK proof
+  
+  // Timestamps
+  issuedAt          DateTime @default(now())
+  expiresAt         DateTime
+  revokedAt         DateTime?
+  revocationReason  String?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@unique([credentialId])
+  @@index([userId])
+  @@index([borrowerAddress])
+  @@index([issuerId])
+  @@index([policyId])
+  @@index([state])
+  @@index([expiresAt])
+}
+
+model Event {
+  id            String   @id @default(uuid())
+  eventType     String   // CREDENTIAL_ISSUED, CREDENTIAL_REVOKED, ISSUER_AUTHORIZED, etc.
+  credentialId  Int?
+  metadata      String   // Event-specific data as JSON string
+  timestamp     DateTime @default(now())
+  
+  @@index([eventType])
+  @@index([credentialId])
+  @@index([timestamp])
+}
